@@ -12,7 +12,7 @@ include $(DEVKITPRO)/libnx/switch_rules
 APP_TITLE		:=	EdiZon
 APP_FILENAME	:=  ovlEdiZon
 APP_AUTHOR		:=	WerWolv, proferabg, and ppkantorski
-APP_VERSION		:=	v1.0.16
+APP_VERSION		:=	1.0.16+r1
 
 ifeq ($(RELEASE), 1)
 	APP_VERSION	:=	$(APP_VERSION)-$(shell git describe --always)
@@ -45,7 +45,7 @@ CFLAGS := -g -Wall -O3 -ffunction-sections -fdata-sections -flto\
 			$(ARCH) $(DEFINES)  -DVERSION_STRING=\"$(subst $(SPACE),\$(SPACE),${APP_VERSION})\"
 
 # Enable appearance overriding
-UI_OVERRIDE_PATH := /config/edizon/
+UI_OVERRIDE_PATH := /config/EdiZon/
 CFLAGS += -DUI_OVERRIDE_PATH="\"$(UI_OVERRIDE_PATH)\""
 
 # Exception wrap utilization (for smaller compilation size)
@@ -173,7 +173,9 @@ $(BUILD):
 	@rm -rf SdOut
 	@mkdir -p SdOut/switch/.overlays
 	@cp -rf $(OUTPUT).ovl SdOut/switch/.overlays/
-	@cd $(CURDIR)/SdOut; zip -r -q -9 $(APP_TITLE)-Overlay.zip switch; cd $(CURDIR)
+	@mkdir -p SdOut/config/EdiZon
+	@cp -r lang SdOut/config/EdiZon/
+	@cd $(CURDIR)/SdOut; zip -r -q -9 $(APP_TITLE)-Overlay.zip switch config; cd $(CURDIR)
 
 #---------------------------------------------------------------------------------
 clean:

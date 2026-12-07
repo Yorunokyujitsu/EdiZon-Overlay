@@ -50,3 +50,8 @@ Example:
     00000000 00000000 00000000
 
 Warning: This will turn the cheat on every time the overlay is relaunched. Also, turning the cheat off in the menu and relaunching the overlay will turn the cheat back on.
+
+
+## Localization
+
+Place translation JSON files in `sdmc:/config/EdiZon/lang/`. EdiZon uses the active Ultrahand language; untranslated strings retain their original text. The release ZIP includes all 12 language files (de, en, es, fr, it, ja, ko, nl, pt, ru, zh-hans, zh-hant). Cheat names originate from the game cheat files; optional exact-name translations can be added to JSON.

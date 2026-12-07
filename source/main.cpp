@@ -53,12 +53,12 @@ public:
             renderer->drawString(APP_VERSION, false, 20, 52+23, 15, (tsl::bannerVersionTextColor));
 
             if (edz::cheat::CheatManager::getProcessID() != 0) {
-                renderer->drawString("Program ID", false, 150 +14, 40 -6, 15, (tsl::style::color::ColorText));
-                renderer->drawString("Build ID", false, 150 +14, 60 -6, 15, (tsl::style::color::ColorText));
-                renderer->drawString("Process ID", false, 150 +14, 80 -6, 15, (tsl::style::color::ColorText));
-                renderer->drawString(GuiMain::s_runningTitleIDString.c_str(), false, 250 +14, 40 -6, 15, (tsl::style::color::ColorHighlight));
-                renderer->drawString(GuiMain::s_runningBuildIDString.c_str(), false, 250 +14, 60 -6, 15, (tsl::style::color::ColorHighlight));
-                renderer->drawString(GuiMain::s_runningProcessIDString.c_str(), false, 250 +14, 80 -6, 15, (tsl::style::color::ColorHighlight));
+                renderer->drawString("Program ID", false, 150 +14, 40 -6, 15, (tsl::defaultTextColor));
+                renderer->drawString("Build ID", false, 150 +14, 60 -6, 15, (tsl::defaultTextColor));
+                renderer->drawString("Process ID", false, 150 +14, 80 -6, 15, (tsl::defaultTextColor));
+                renderer->drawString(GuiMain::s_runningTitleIDString.c_str(), false, 250 +14, 40 -6, 15, (tsl::onTextColor));
+                renderer->drawString(GuiMain::s_runningBuildIDString.c_str(), false, 250 +14, 60 -6, 15, (tsl::onTextColor));
+                renderer->drawString(GuiMain::s_runningProcessIDString.c_str(), false, 250 +14, 80 -6, 15, (tsl::onTextColor));
             }
         }));
 
@@ -68,7 +68,7 @@ public:
             auto cheatsItem = new tsl::elm::ListItem("Cheats");
             cheatsItem->setClickListener([cheatsItem](s64 keys) {
                 if (keys & KEY_A) {
-                    //tsl::shiftItemFocus(cheatsItem);
+                    tsl::shiftItemFocus(cheatsItem);
                     tsl::changeTo<GuiCheats>("");
                     return true;
                 }
@@ -125,12 +125,12 @@ public:
             
 
             if (edz::cheat::CheatManager::getProcessID() != 0) {
-                renderer->drawString("Program ID", false, 150 +14, 40 -6, 15, (tsl::style::color::ColorText));
-                renderer->drawString("Build ID", false, 150 +14, 60 -6, 15, (tsl::style::color::ColorText));
-                renderer->drawString("Process ID", false, 150 +14, 80 -6, 15, (tsl::style::color::ColorText));
-                renderer->drawString(GuiMain::s_runningTitleIDString.c_str(), false, 250 +14, 40 -6, 15, (tsl::style::color::ColorHighlight));
-                renderer->drawString(GuiMain::s_runningBuildIDString.c_str(), false, 250 +14, 60 -6, 15, (tsl::style::color::ColorHighlight));
-                renderer->drawString(GuiMain::s_runningProcessIDString.c_str(), false, 250 +14, 80 -6, 15, (tsl::style::color::ColorHighlight));
+                renderer->drawString("Program ID", false, 150 +14, 40 -6, 15, (tsl::defaultTextColor));
+                renderer->drawString("Build ID", false, 150 +14, 60 -6, 15, (tsl::defaultTextColor));
+                renderer->drawString("Process ID", false, 150 +14, 80 -6, 15, (tsl::defaultTextColor));
+                renderer->drawString(GuiMain::s_runningTitleIDString.c_str(), false, 250 +14, 40 -6, 15, (tsl::onTextColor));
+                renderer->drawString(GuiMain::s_runningBuildIDString.c_str(), false, 250 +14, 60 -6, 15, (tsl::onTextColor));
+                renderer->drawString(GuiMain::s_runningProcessIDString.c_str(), false, 250 +14, 80 -6, 15, (tsl::onTextColor));
             }
         }));
 
@@ -138,15 +138,20 @@ public:
             auto warning = new tsl::elm::CustomDrawer([](tsl::gfx::Renderer *renderer, u16 x, u16 y, u16 w, u16 h){
                 static const auto iconWidth = renderer->getTextDimensions("\uE150", false, 90).first;
                 static const auto textWidth = renderer->getTextDimensions("No Cheats loaded!", false, 25).first;
-                renderer->drawString("\uE150", false, (tsl::cfg::FramebufferWidth - iconWidth) / 2, 274, 90, (0xFFFF));
-                renderer->drawString("No Cheats loaded!", false, (tsl::cfg::FramebufferWidth - textWidth) / 2, 360, 25, (0xFFFF));
+                renderer->drawString("\uE150", false, (tsl::cfg::FramebufferWidth - iconWidth) / 2, 274, 90, (tsl::defaultTextColor));
+                renderer->drawString("No Cheats loaded!", false, (tsl::cfg::FramebufferWidth - textWidth) / 2, 360, 25, (tsl::defaultTextColor));
             });
 
             rootFrame->setContent(warning);
 
         } else {
             auto list = new tsl::elm::List();
-            std::string head = "Section: " + this->m_section;
+            std::string head;
+            {
+                std::shared_lock<std::shared_mutex> lock(tsl::gfx::s_translationCacheMutex);
+                const auto it = ult::translationCache.find("Section: ");
+                head = (it != ult::translationCache.end() ? it->second : "Section: ") + this->m_section;
+            }
 
             if(m_section.length() > 0) list->addItem(new tsl::elm::CategoryHeader(head));
             else list->addItem(new tsl::elm::CategoryHeader("Available cheats"));
@@ -200,7 +205,7 @@ public:
                         replaceAll(cheatNameCheck, ":ENABLED", "");
 
                         auto cheatToggleItem = new tsl::elm::ToggleListItem(/*formatString("%d:%s: %s", cheat->getID(), (cheat->isEnabled() ? "y" : "n"),*/ cheatNameCheck/*.c_str()).c_str()*/, cheat->isEnabled());
-                        cheatToggleItem->setStateChangedListener([&cheat](bool state) { cheat->setState(state);});
+                        cheatToggleItem->setStateChangedListener([&cheat](bool state) { cheat->setState(state); });
 
                         this->m_cheatToggleItems.insert({cheat->getID(), cheatToggleItem});
                         list->addItem(cheatToggleItem);
@@ -229,8 +234,8 @@ public:
                 auto warning = new tsl::elm::CustomDrawer([](tsl::gfx::Renderer *renderer, u16 x, u16 y, u16 w, u16 h){
                     static const auto iconWidth = renderer->getTextDimensions("\uE150", false, 90).first;
                     static const auto textWidth = renderer->getTextDimensions("No Cheats in Submenu!", false, 25).first;
-                    renderer->drawString("\uE150", false, (tsl::cfg::FramebufferWidth - iconWidth) / 2, 250, 90, (0xFFFF));
-                    renderer->drawString("No Cheats in Submenu!", false, (tsl::cfg::FramebufferWidth - textWidth) / 2, 340, 25, (0xFFFF));
+                    renderer->drawString("\uE150", false, (tsl::cfg::FramebufferWidth - iconWidth) / 2, 250, 90, (tsl::defaultTextColor));
+                    renderer->drawString("No Cheats in Submenu!", false, (tsl::cfg::FramebufferWidth - textWidth) / 2, 340, 25, (tsl::defaultTextColor));
                 });
 
                 rootFrame->setContent(warning);
@@ -291,16 +296,16 @@ public:
     
         auto infos = new tsl::elm::CustomDrawer([this](tsl::gfx::Renderer *renderer, u16 x, u16 y, u16 w, u16 h){
     
-            renderer->drawString("CPU Temperature:", false, 63, 200, 18, (tsl::style::color::ColorText));
-            renderer->drawString("PCB Temperature:", false, 63, 230, 18, (tsl::style::color::ColorText));
+            renderer->drawString("CPU Temperature", false, 63, 200, 18, (tsl::defaultTextColor));
+            renderer->drawString("PCB Temperature", false, 63, 230, 18, (tsl::defaultTextColor));
     
-            renderer->drawRect(x, 243, w, 1, renderer->a(tsl::style::color::ColorFrame));
-            renderer->drawString("CPU Clock:", false, 63, 270, 18, (tsl::style::color::ColorText));
-            renderer->drawString("GPU Clock:", false, 63, 300, 18, (tsl::style::color::ColorText));
-            renderer->drawString("MEM Clock:", false, 63, 330, 18, (tsl::style::color::ColorText));
+            renderer->drawRect(x, 243, w, 1, renderer->a(tsl::separatorColor));
+            renderer->drawString("CPU Clock", false, 63, 270, 18, (tsl::defaultTextColor));
+            renderer->drawString("GPU Clock", false, 63, 300, 18, (tsl::defaultTextColor));
+            renderer->drawString("MEM Clock", false, 63, 330, 18, (tsl::defaultTextColor));
     
-            renderer->drawRect(x, 343, w, 1, renderer->a(tsl::style::color::ColorFrame));
-            renderer->drawString("Local IP:", false, 63, 370, 18, (tsl::style::color::ColorText));
+            renderer->drawRect(x, 343, w, 1, renderer->a(tsl::separatorColor));
+            renderer->drawString("Local IP", false, 63, 370, 18, (tsl::defaultTextColor));
     
     
             // Draw temperatures and battery percentage
@@ -317,8 +322,8 @@ public:
             snprintf(SOC_temperatureStr, sizeof(SOC_temperatureStr) - 1, "%.1f °C", static_cast<double>(tempSOC));
             snprintf(PCB_temperatureStr, sizeof(PCB_temperatureStr) - 1, "%.1f °C", static_cast<double>(tempPCB));
             
-            renderer->drawString(SOC_temperatureStr, false, 258, 200, 18, (tsl::style::color::ColorHighlight));
-            renderer->drawString(PCB_temperatureStr, false, 258, 230, 18, (tsl::style::color::ColorHighlight));
+            renderer->drawString(SOC_temperatureStr, false, 258, 200, 18, (tsl::onTextColor));
+            renderer->drawString(PCB_temperatureStr, false, 258, 230, 18, (tsl::onTextColor));
             
             static u32 cpuClock = 0, gpuClock = 0, memClock = 0;
     
@@ -332,47 +337,45 @@ public:
                 pcvGetClockRate(PcvModule_EMC, &memClock);
             }
     
-            renderer->drawString(formatString("%.01f MHz", cpuClock / 1'000'000.0F).c_str(), false, 258, 270, 18, (tsl::style::color::ColorHighlight));
-            renderer->drawString(formatString("%.01f MHz", gpuClock / 1'000'000.0F).c_str(), false, 258, 300, 18, (tsl::style::color::ColorHighlight));
-            renderer->drawString(formatString("%.01f MHz", memClock / 1'000'000.0F).c_str(), false, 258, 330, 18, (tsl::style::color::ColorHighlight));
+            renderer->drawString(formatString("%.01f MHz", cpuClock / 1'000'000.0F).c_str(), false, 258, 270, 18, (tsl::onTextColor));
+            renderer->drawString(formatString("%.01f MHz", gpuClock / 1'000'000.0F).c_str(), false, 258, 300, 18, (tsl::onTextColor));
+            renderer->drawString(formatString("%.01f MHz", memClock / 1'000'000.0F).c_str(), false, 258, 330, 18, (tsl::onTextColor));
     
             if (this->m_ipAddressString ==  "0.0.0.0")
-                renderer->drawString("Offline", false, 258, 370, 18, (tsl::style::color::ColorHighlight));
+                renderer->drawString("Offline", false, 258, 370, 18, (tsl::onTextColor));
             else 
-                renderer->drawString(this->m_ipAddressString.c_str(), false, 258, 370, 18, (tsl::style::color::ColorHighlight));
+                renderer->drawString(this->m_ipAddressString.c_str(), false, 258, 370, 18, (tsl::onTextColor));
     
             if(hosversionAtLeast(15,0,0)){
                 NifmInternetConnectionType conType;
                 u32 wifiStrength;
                 NifmInternetConnectionStatus conStatus;
                 nifmGetInternetConnectionStatus(&conType, &wifiStrength, &conStatus);
-                renderer->drawString("Connection:", false, 63, 400, 18, (tsl::style::color::ColorText));
+                renderer->drawString("Connection", false, 63, 400, 18, (tsl::defaultTextColor));
                 if(conStatus == NifmInternetConnectionStatus_Connected && conType == NifmInternetConnectionType_WiFi) {
                     std::string wifiStrengthStr = "(Strong)";
-                    tsl::Color color = tsl::Color(0x0, 0xF, 0x0, 0xF);
+                    tsl::Color color = renderer->a(tsl::batteryChargingColor);
                     if(wifiStrength == 2){
                         wifiStrengthStr = "(Fair)";
-                        color = tsl::Color(0xE, 0xE, 0x2, 0xF);
+                        color = renderer->a(tsl::neutralRamTextColor);
                     } else if(wifiStrength <= 1){
                         wifiStrengthStr = "(Poor)";
-                        color = tsl::Color(0xF, 0x0, 0x0, 0xF);
+                        color = renderer->a(tsl::warningTextColor);
                     }
-                    renderer->drawString("WiFi", false, 258, 400, 18, (tsl::style::color::ColorHighlight));
+                    renderer->drawString("WiFi", false, 258, 400, 18, (tsl::onTextColor));
                     renderer->drawString(wifiStrengthStr.c_str(), false, 303, 400, 18, (color));
                 } else if(conStatus == NifmInternetConnectionStatus_Connected && conType == NifmInternetConnectionType_Ethernet){
-                    renderer->drawString("Ethernet", false, 258, 400, 18, (tsl::style::color::ColorHighlight));
+                    renderer->drawString("Ethernet", false, 258, 400, 18, (tsl::onTextColor));
                 } else {
-                    renderer->drawString("Disconnected", false, 258, 400, 18, (tsl::style::color::ColorHighlight));
+                    renderer->drawString("Disconnected", false, 258, 400, 18, (tsl::onTextColor));
                 }
             } else {
                 s32 signalStrength = 0;
                 wlaninfGetRSSI(&signalStrength);
     
-                renderer->drawString("WiFi Signal:", false, 63, 400, 18, (tsl::style::color::ColorText));
-                renderer->drawString(formatString("%d dBm", signalStrength).c_str(), false, 258, 400, 18, (tsl::style::color::ColorHighlight)); 
+                renderer->drawString("WiFi Signal", false, 63, 400, 18, (tsl::defaultTextColor));
+                renderer->drawString(formatString("%d dBm", signalStrength).c_str(), false, 258, 400, 18, (tsl::onTextColor)); 
             }
-            renderer->drawString("Credits:", false, 56, 600, 18, (tsl::style::color::ColorText));
-            renderer->drawString(APP_AUTHOR, false, 56, 630, 18, (tsl::style::color::ColorHighlight)); 
         });
         rootFrame->setContent(infos);
     
